@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { City, type Burst } from './City'
 import { embedMine, ensureSession, floorsOf, joinCity, loadCity, onCity, supabase, type Building, type Cheer } from './supabase'
-import { connect, loadConnections, loadMessages, myMeetCode, onSocial, recommendations, sendMessage, type Connection, type Message, type Rec } from './social'
+import { connect, likesLeft, loadConnections, loadMessages, myMeetCode, onSocial, recommendations, sendMessage, type Connection, type Message, type Rec } from './social'
 import { ChatPanel, MeetPanel, MePanel } from './Panels'
 import './App.css'
 
@@ -56,6 +56,9 @@ export default function App() {
   const [recsLoading, setRecsLoading] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   const [unread, setUnread] = useState<Record<string, number>>({})
+  const [likes, setLikes] = useState<number>()
+  const [outOfLikes, setOutOfLikes] = useState(false)
+  const [hud, setHud] = useState(localStorage.getItem('hud') !== 'off')
   const live = useRef<ReturnType<typeof joinCity>>(null)
   const cityRef = useRef(city)
   cityRef.current = city
@@ -133,8 +136,10 @@ export default function App() {
       if (me) live.current?.cheer({ building_id: me.id, color: me.color })
       const ob = cityRef.current[other.id]
       if (ob) live.current?.cheer({ building_id: ob.id, color: ob.color })
-      flash(`🤝 You met ${other.nickname}! A bridge just appeared.`)
+      flash(`🤝 You met ${other.nickname}! +2 likes and a bridge between your towers.`)
       refreshRecs()
+      likesLeft().then(setLikes).catch(() => {})
+      setOutOfLikes(false)
     } catch (err) {
       setMsg(String((err as Error).message ?? err))
     }
@@ -145,6 +150,7 @@ export default function App() {
   useEffect(() => {
     if (!myId || myId.startsWith('demo')) return
     myMeetCode().then(setCode).catch(() => {})
+    likesLeft().then(setLikes).catch(() => {})
     refreshRecs()
     const pending = localStorage.getItem('pendingMeet')
     if (pending) { localStorage.removeItem('pendingMeet'); void doConnect(pending) }
@@ -165,10 +171,15 @@ export default function App() {
   }
 
   async function like(b: Building) {
-    setMsg('')
+    setMsg(''); setOutOfLikes(false)
     const { error } = await supabase.rpc('like_building', { target: b.id })
-    if (error) setMsg(error.message.includes('duplicate') ? 'Already liked this one.' : error.message)
-    else live.current?.cheer({ building_id: b.id, color: b.color })
+    if (error?.message.includes('out of likes')) setOutOfLikes(true)
+    else if (error) setMsg(error.message.includes('duplicate') ? 'You already liked this tower.' : error.message)
+    else {
+      live.current?.cheer({ building_id: b.id, color: b.color })
+      setLikes((n) => (n === undefined ? n : Math.max(0, n - 1)))
+    }
+    likesLeft().then(setLikes).catch(() => {})
   }
 
   function openChat(buildingId: string) {
@@ -193,7 +204,7 @@ export default function App() {
         buildings={buildings}
         me={userId}
         selected={picked?.id}
-        onPick={setPicked}
+        onPick={(b) => { setPicked(b); setHud(true); localStorage.setItem('hud', 'on') }}
         online={online}
         bursts={bursts}
         tour={tour}
@@ -201,7 +212,14 @@ export default function App() {
         links={links}
       />
 
-      <header className="hud top">
+      <button className="hudtoggle" onClick={() => {
+        const next = !hud
+        setHud(next); localStorage.setItem('hud', next ? 'on' : 'off')
+      }} aria-label={hud ? 'Hide menu' : 'Show menu'}>
+        {hud ? '▾ Hide' : <>☰ Menu{unreadTotal ? <span className="badge">{unreadTotal}</span> : null}</>}
+      </button>
+
+      {hud && <header className="hud top">
         <h1>SupaCity</h1>
         <p>Meet the right people in this room. Your tower grows with every person you meet.</p>
         <div className="stats">
@@ -210,7 +228,7 @@ export default function App() {
           <span><b>{online}</b> online</span>
           {tallest && <span>👑 <b>{tallest.nickname}</b></span>}
         </div>
-      </header>
+      </header>}
 
       {toast && <div className="toast">{toast}</div>}
 
@@ -220,11 +238,11 @@ export default function App() {
           <p>Scan → raise your tower → find the 3 people you should meet</p>
           <button disabled={!!tour} onClick={() => live.current?.tour()}>✈ Flythrough</button>
         </aside>
-      ) : (
+      ) : hud && (
         <section className="hud panel">
           {picked && (
             <div className="card">
-              <button className="x" onClick={() => setPicked(undefined)}>×</button>
+              <button className="x" onClick={() => { setPicked(undefined); setOutOfLikes(false) }}>×</button>
               <h3 style={{ color: picked.color }}>{picked.nickname}</h3>
               <p>"{picked.pitch}"</p>
               {picked.looking_for && <p className="hint">Looking for: {picked.looking_for}</p>}
@@ -232,7 +250,15 @@ export default function App() {
               {picked.owner_id !== userId && mine && (
                 <div className="row">
                   <button onClick={() => openChat(picked.id)}>💬 Message</button>
-                  <button className="ghost" onClick={() => like(picked)}>♥ Like</button>
+                  <button className="ghost" onClick={() => like(picked)}>
+                    ♥ Like{likes !== undefined ? ` (${likes} left)` : ''}
+                  </button>
+                </div>
+              )}
+              {outOfLikes && (
+                <div className="nudge">
+                  <span>Out of likes. Meet someone in the room to earn <b>2 more</b> 🤝</span>
+                  <button onClick={() => { setPicked(undefined); setOutOfLikes(false); setTab('meet'); setOpen(true) }}>Find people</button>
                 </div>
               )}
             </div>

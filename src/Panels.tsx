@@ -31,7 +31,7 @@ export function MePanel({ mine, userId, code, onError }: {
           <QRCodeSVG value={meetUrl} size={132} bgColor="#ffffff" fgColor="#05060f" marginSize={2} />
           <div>
             <b>Met someone?</b>
-            <p className="hint">Let them scan this with their phone camera. You both get a floor and a bridge appears between your towers.</p>
+            <p className="hint">Let them scan this with their phone camera. You both get a floor, +2 likes, and a bridge between your towers.</p>
             <p className="code">{code}</p>
           </div>
         </div>

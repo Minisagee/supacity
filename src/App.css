@@ -50,3 +50,6 @@ button.ghost { background: transparent; color: #fff; border: 1px solid #3a4a70; 
 .msg.mine { align-self: flex-end; background: #1f6f4f; }
 .toast { position: absolute; top: 110px; left: 50%; transform: translateX(-50%); background: #3ecf8e; color: #05060f; font-weight: 700; padding: 10px 16px; border-radius: 12px; font-family: system-ui, sans-serif; z-index: 5; text-align: center; max-width: 90vw; }
 .panel form.row { display: flex; background: none; border: 0; padding: 0; border-radius: 0; }
+.nudge { display: grid; gap: 6px; background: #2a1f05; border: 1px solid #ffd166; border-radius: 10px; padding: 8px 10px; color: #ffe6a6; font-size: 0.92rem; }
+.hudtoggle { position: absolute; top: 14px; right: 14px; z-index: 6; background: #0b1020e6; color: #fff; border: 1px solid #3a4a70; padding: 8px 12px; font-size: 0.9rem; }
+.top { right: 110px; }

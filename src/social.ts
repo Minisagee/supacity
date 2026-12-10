@@ -14,6 +14,13 @@ export async function recommendations(): Promise<Rec[]> {
   return data ?? []
 }
 
+/** Likes I can still give: 3 to start, +2 for every person I met. */
+export async function likesLeft(): Promise<number> {
+  const { data, error } = await supabase.rpc('likes_left')
+  if (error) throw error
+  return data ?? 0
+}
+
 /** My secret meet code: shown only to me, as a QR others scan. */
 export async function myMeetCode(): Promise<string | null> {
   const { data, error } = await supabase.rpc('my_meet_code')
