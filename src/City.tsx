@@ -3,6 +3,7 @@ import { OrbitControls, Stars, Text, Billboard, useTexture } from '@react-three/
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { signUrl, type Building } from './supabase'
+import { DetailedBuilding, FLOOR } from './Buildings'
 
 function Sign({ path, y }: { path: string; y: number }) {
   const tex = useTexture(signUrl(path))
@@ -16,53 +17,31 @@ function Sign({ path, y }: { path: string; y: number }) {
   )
 }
 
-const FLOOR = 0.35
+// Extra height above the roofline for antennas, domes and needles.
+const ROOF_EXTRA: Record<Building['shape'], number> = { tower: 1.5, spire: 1.9, twist: 0.9, block: 0.4, dome: 1.1 }
 
 function Tower({ b, mine, selected, onPick }: {
   b: Building; mine: boolean; selected: boolean; onPick: (b: Building) => void
 }) {
-  const floors = b.base_floors + b.likes
-  const target = floors * FLOOR
+  const target = (b.base_floors + b.likes) * FLOOR
   const group = useRef<THREE.Group>(null)
   const born = useRef(performance.now())
   useFrame(() => {
     const g = group.current
     if (!g) return
-    // rise on birth, ease toward target height when likes arrive
+    // rise on birth (ease-out over 1.5 s); new floors from likes appear in place
     const t = Math.min(1, (performance.now() - born.current) / 1500)
-    const want = target * (1 - Math.pow(1 - t, 3))
-    g.scale.y += (Math.max(want, 0.01) / target - g.scale.y) * 0.15
-    if (b.shape === 'twist') g.rotation.y += 0.004
+    const want = 1 - Math.pow(1 - t, 3)
+    g.scale.y += (Math.max(want, 0.01) - g.scale.y) * 0.15
   })
-  const geo = useMemo(() => {
-    switch (b.shape) {
-      case 'spire': return <coneGeometry args={[0.7, target, 6]} />
-      case 'dome': return <cylinderGeometry args={[0.55, 0.9, target, 24]} />
-      case 'block': return <boxGeometry args={[1.5, target, 1.5]} />
-      case 'twist': return <cylinderGeometry args={[0.45, 0.75, target, 5]} />
-      default: return <boxGeometry args={[1, target, 1]} />
-    }
-  }, [b.shape, target])
-  const color = new THREE.Color(b.color)
+  const top = target + 0.16 + ROOF_EXTRA[b.shape]
   return (
     <group position={[b.x, 0, b.z]}>
-      <group ref={group} scale={[1, 0.01, 1]}>
-        <mesh
-          position={[0, target / 2, 0]}
-          onClick={(e) => { e.stopPropagation(); onPick(b) }}
-        >
-          {geo}
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={selected ? 0.9 : mine ? 0.6 : 0.25}
-            roughness={0.35}
-            metalness={0.4}
-          />
-        </mesh>
+      <group ref={group} scale={[1, 0.01, 1]} onClick={(e) => { e.stopPropagation(); onPick(b) }}>
+        <DetailedBuilding b={b} mine={mine} selected={selected} />
       </group>
-      {b.sign_path && <Suspense fallback={null}><Sign path={b.sign_path} y={target + 2.1} /></Suspense>}
-      <Suspense fallback={null}><Billboard position={[0, target + 0.8, 0]}>
+      {b.sign_path && <Suspense fallback={null}><Sign path={b.sign_path} y={top + 1.4} /></Suspense>}
+      <Suspense fallback={null}><Billboard position={[0, top + 0.35, 0]}>
         <Text fontSize={0.45} color="white" outlineWidth={0.03} outlineColor="black">
           {b.nickname}{b.likes ? ` ♥${b.likes}` : ''}
         </Text>
@@ -126,6 +105,8 @@ function Fireflies({ count }: { count: number }) {
 }
 
 const height = (b: Building) => (b.base_floors + b.likes) * FLOOR
+// crown floats above the roof details, the name and the sign
+const crownY = (b: Building) => height(b) + 0.16 + ROOF_EXTRA[b.shape] + (b.sign_path ? 2.6 : 1.1)
 
 /** Golden crown floating above the tallest tower. */
 function Crown({ b }: { b: Building }) {
@@ -133,10 +114,10 @@ function Crown({ b }: { b: Building }) {
   useFrame(({ clock }) => {
     if (!g.current) return
     g.current.rotation.y = clock.elapsedTime * 0.8
-    g.current.position.y = height(b) + 1.6 + Math.sin(clock.elapsedTime * 2) * 0.15
+    g.current.position.y = crownY(b) + Math.sin(clock.elapsedTime * 2) * 0.15
   })
   return (
-    <group ref={g} position={[b.x, height(b) + 1.6, b.z]}>
+    <group ref={g} position={[b.x, crownY(b), b.z]}>
       <mesh rotation-x={Math.PI / 2}>
         <torusGeometry args={[0.55, 0.12, 12, 32]} />
         <meshStandardMaterial color="#ffd166" emissive="#ffb347" emissiveIntensity={0.8} metalness={0.8} roughness={0.2} />
