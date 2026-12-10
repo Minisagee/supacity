@@ -1,32 +1,33 @@
-# React + TypeScript + Vite
+# SupaCity
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**A live 3D city of everyone in the room.** Type your name and one sentence about what you're building tonight: a tower rises in the city. Its shape, height and colour come from your sentence. Tap someone else's tower to like it: it grows a floor and fireworks go off on every screen. Fireflies are the people online right now.
 
-Currently, two official plugins are available:
+Live: https://supacity-delta.vercel.app · Projector mode with QR: https://supacity-delta.vercel.app/?screen
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Built solo at Supabase Builder Day London, 10 December 2026.
 
-## React Compiler
+## Supabase features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Feature | Used for |
+|---|---|
+| **Auth: anonymous sign-ins** | Every phone gets an identity with no sign-up |
+| **Database + RLS** | `buildings` and `likes`; reads for signed-in users, inserts only for your own row, no direct updates |
+| **Triggers** | `design_building` turns the sentence into shape, floors, colour and a golden-angle spiral slot; `check_text` keeps the big screen friendly |
+| **RPC (security definer)** | `like_building`: 3 likes per person, not your own tower, once per tower |
+| **Realtime: Postgres Changes** | New towers rise and likes add floors live |
+| **Realtime: Presence** | Fireflies = people online |
+| **Realtime: Broadcast** | Likes fire fireworks on every screen |
 
-## Expanding the Oxlint configuration
+## Stack
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Vite, React, TypeScript, three.js with @react-three/fiber and drei, supabase-js, Vercel.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Run locally
+
+```bash
+cp .env.example .env.local   # fill VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+npm install
+npx supabase db push         # applies supabase/migrations
+npm run dev
+node scripts/e2e.mjs         # checks auth, RLS, likes
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
