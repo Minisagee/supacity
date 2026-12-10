@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://supacity-delta.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live-supacity--delta.vercel.app-3ecf8e?style=for-the-badge&logo=vercel&logoColor=white"></a>
-  <a href="https://supacity-delta.vercel.app/?screen"><img alt="Projector mode" src="https://img.shields.io/badge/projector-%3Fscreen-7c5cff?style=for-the-badge"></a>
+  <a href="https://supacity.online"><img alt="Live demo" src="https://img.shields.io/badge/live-supacity.online-3ecf8e?style=for-the-badge&logo=vercel&logoColor=white"></a>
+  <a href="https://supacity.online/?screen"><img alt="Projector mode" src="https://img.shields.io/badge/projector-%3Fscreen-7c5cff?style=for-the-badge"></a>
 </p>
 
 <p align="center">

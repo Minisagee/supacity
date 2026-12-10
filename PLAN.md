@@ -8,7 +8,7 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
 
 - [x] Solo. Repo created after the start (18:57 UTC) and public.
 - [x] Small, frequent commits: one per change.
-- [x] Live public URL: https://supacity-delta.vercel.app
+- [x] Live public URL: https://supacity.online
 - [x] Uses Supabase for real, not just the client.
 - [x] Title, description and icon set before submitting (the preview video is fixed at submission).
 - [ ] Submit on the London page: URL, repo, Supabase project "Supacity".
