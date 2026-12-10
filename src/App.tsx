@@ -4,7 +4,23 @@ import { City, type Burst } from './City'
 import { closestTo, embedMine, uploadSign, ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer, type Closest } from './supabase'
 import './App.css'
 
-const projector = new URLSearchParams(location.search).has('screen')
+const params = new URLSearchParams(location.search)
+const projector = params.has('screen')
+
+/** `?demo`: a local-only showcase city (nothing is written to the database). */
+const DEMO: Building[] = params.has('demo')
+  ? Array.from({ length: 30 }, (_, n) => {
+      const shapes = ['tower', 'spire', 'twist', 'block', 'dome'] as const
+      const colors = ['#3ecf8e', '#7c5cff', '#ff6b9a', '#ffb347', '#4cc9f0', '#f72585', '#b8f35a', '#ffd166']
+      const k = n + 40 // outer ring, clear of real towers
+      const ang = k * 2.399963, r = 2.2 * Math.sqrt(k + 1)
+      return {
+        id: `demo-${n}`, owner_id: `demo-${n}`, nickname: `Builder ${n + 1}`, pitch: 'Demo tower',
+        shape: shapes[(n * 7) % 5], base_floors: 4 + ((n * 13) % 14), color: colors[(n * 5) % 8],
+        likes: (n * 3) % 5, x: r * Math.cos(ang), z: r * Math.sin(ang), created_at: '', sign_path: null,
+      }
+    })
+  : []
 
 export default function App() {
   const [userId, setUserId] = useState<string>()
@@ -22,7 +38,7 @@ export default function App() {
   const cityRef = useRef(city)
   cityRef.current = city
 
-  const buildings = useMemo(() => Object.values(city), [city])
+  const buildings = useMemo(() => [...DEMO, ...Object.values(city)], [city])
   const mine = buildings.find((b) => b.owner_id === userId)
   const likes = buildings.reduce((s, b) => s + b.likes, 0)
   const tallest = buildings.reduce<Building | undefined>(
@@ -30,10 +46,13 @@ export default function App() {
 
   useEffect(() => {
     let stop = () => {}
+    let cancelled = false
     ensureSession()
       .then(async (u) => {
+        if (cancelled) return
         setUserId(u.id)
         const all = await loadCity()
+        if (cancelled) return
         setCity(Object.fromEntries(all.map((b) => [b.id, b])))
         const off = onCity((b) => setCity((c) => ({ ...c, [b.id]: b })))
         live.current = joinCity(
@@ -52,7 +71,7 @@ export default function App() {
         stop = () => { off(); live.current?.leave() }
       })
       .catch((e) => setMsg(String(e.message ?? e)))
-    return () => stop()
+    return () => { cancelled = true; stop() }
   }, [])
 
   async function build(e: React.FormEvent) {
