@@ -22,7 +22,7 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
 | Realtime | ✅ done | Postgres Changes (towers rise), Presence (fireflies), Broadcast (fireworks) |
 | Edge Functions (backend logic) | ✅ done | `embed`: turns the sentence into an embedding with built-in `gte-small` |
 | Vector (embedding search) | ✅ done | `pgvector` column + `closest_builder()` RPC → "Closest builder: …" |
-| Storage (files, media) | ⏳ step 2 (optional) | project logo → sign on your tower |
+| Storage (files, media) | ✅ done | public bucket `signs` (1 MB, jpeg/png/webp), write only `<uid>/`, `set_sign()` RPC → image sign above your tower |
 
 ## Steps
 
@@ -31,7 +31,7 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
    - Edge Function `embed` (JWT required): takes the caller's tower, embeds `pitch` with `Supabase.ai.Session('gte-small')`, saves the embedding with the service role. Only for the caller's own tower.
    - Client: after "Raise my tower", call `embed`. In the tower card show "Closest builder: name, 'pitch'".
    - Check: two test users with similar sentences find each other. Commit and deploy.
-2. **Storage: tower sign** (~10 min, only if time is left)
+2. ✅ **Storage: tower sign** (done 19:31 UTC; bucket is public-read so the projector needs no signed URLs; tested: own folder ok, other folder / non-image / foreign path blocked)
    - Private bucket `signs`, 1 MB, images only, path `<uid>/sign.*`. RLS: write only your own folder, everyone signed in reads.
    - Client: upload in the form. The city shows the image above the tower through a signed URL.
    - Risk: images are not moderated. Skip if under 25 min are left.
