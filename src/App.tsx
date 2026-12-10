@@ -1,122 +1,128 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { City, type Burst } from './City'
+import { ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer } from './supabase'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const projector = new URLSearchParams(location.search).has('screen')
+
+export default function App() {
+  const [userId, setUserId] = useState<string>()
+  const [city, setCity] = useState<Record<string, Building>>({})
+  const [online, setOnline] = useState(0)
+  const [bursts, setBursts] = useState<Burst[]>([])
+  const [picked, setPicked] = useState<Building>()
+  const [nickname, setNickname] = useState(localStorage.getItem('nick') ?? '')
+  const [pitch, setPitch] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const live = useRef<ReturnType<typeof joinCity>>(null)
+  const cityRef = useRef(city)
+  cityRef.current = city
+
+  const buildings = useMemo(() => Object.values(city), [city])
+  const mine = buildings.find((b) => b.owner_id === userId)
+  const likes = buildings.reduce((s, b) => s + b.likes, 0)
+  const tallest = buildings.reduce<Building | undefined>(
+    (t, b) => (!t || b.base_floors + b.likes > t.base_floors + t.likes ? b : t), undefined)
+
+  useEffect(() => {
+    let stop = () => {}
+    ensureSession()
+      .then(async (u) => {
+        setUserId(u.id)
+        const all = await loadCity()
+        setCity(Object.fromEntries(all.map((b) => [b.id, b])))
+        const off = onCity((b) => setCity((c) => ({ ...c, [b.id]: b })))
+        live.current = joinCity(
+          { nickname: localStorage.getItem('nick') || 'guest', color: '#fff' },
+          setOnline,
+          (c: Cheer) => {
+            const b = cityRef.current[c.building_id]
+            if (!b) return
+            const y = (b.base_floors + b.likes) * 0.35 + 1.5
+            const f = { id: Math.random(), x: b.x, z: b.z, y, color: c.color, t0: performance.now() }
+            setBursts((bs) => [...bs.slice(-12), f])
+            setTimeout(() => setBursts((bs) => bs.filter((x) => x.id !== f.id)), 2200)
+          },
+        )
+        stop = () => { off(); live.current?.leave() }
+      })
+      .catch((e) => setMsg(String(e.message ?? e)))
+    return () => stop()
+  }, [])
+
+  async function build(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true); setMsg('')
+    localStorage.setItem('nick', nickname)
+    const { error } = await supabase.from('buildings').insert({ nickname: nickname.trim(), pitch: pitch.trim() })
+    setBusy(false)
+    if (error) setMsg(error.code === '23505' ? 'You already have a tower.' : error.message)
+    else setPitch('')
+  }
+
+  async function like(b: Building) {
+    setMsg('')
+    const { error } = await supabase.rpc('like_building', { target: b.id })
+    if (error) setMsg(error.message.includes('duplicate') ? 'Already liked this one.' : error.message)
+    else live.current?.cheer({ building_id: b.id, color: b.color })
+  }
+
+  const url = location.origin
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <City
+        buildings={buildings}
+        me={userId}
+        selected={picked?.id}
+        onPick={setPicked}
+        online={online}
+        bursts={bursts}
+      />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <header className="hud top">
+        <h1>SupaCity</h1>
+        <p>A live city of everyone in the room. One sentence → one tower.</p>
+        <div className="stats">
+          <span><b>{buildings.length}</b> towers</span>
+          <span><b>{likes}</b> likes</span>
+          <span><b>{online}</b> online</span>
+          {tallest && <span>Tallest: <b>{tallest.nickname}</b></span>}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {projector ? (
+        <aside className="hud qr">
+          <QRCodeSVG value={url} size={180} bgColor="transparent" fgColor="#fff" />
+          <p>Scan → tell the city what you're building tonight</p>
+        </aside>
+      ) : (
+        <section className="hud panel">
+          {picked && (
+            <div className="card">
+              <button className="x" onClick={() => setPicked(undefined)}>×</button>
+              <h3 style={{ color: picked.color }}>{picked.nickname}</h3>
+              <p>"{picked.pitch}"</p>
+              <p className="muted">{picked.shape} · {picked.base_floors + (city[picked.id]?.likes ?? picked.likes)} floors</p>
+              {picked.owner_id !== userId && <button onClick={() => like(picked)}>♥ Like = +1 floor & fireworks</button>}
+            </div>
+          )}
+          {!mine ? (
+            <form onSubmit={build}>
+              <input placeholder="Your name" maxLength={20} required value={nickname}
+                onChange={(e) => setNickname(e.target.value)} />
+              <input placeholder="What are you building tonight?" maxLength={140} required value={pitch}
+                onChange={(e) => setPitch(e.target.value)} />
+              <button disabled={busy}>{busy ? 'Raising…' : 'Raise my tower'}</button>
+            </form>
+          ) : (
+            <p className="muted">Your tower: <b style={{ color: mine.color }}>{mine.shape}</b>, {mine.base_floors + mine.likes} floors. Tap other towers to like them (3 likes).</p>
+          )}
+          {msg && <p className="err">{msg}</p>}
+        </section>
+      )}
+    </div>
   )
 }
-
-export default App
