@@ -20,10 +20,12 @@ Deno.serve(async (req) => {
   if (authError || !user) return json({ error: 'sign in first' }, 401)
 
   // Only the caller's own tower.
-  const { data: tower } = await admin.from('buildings').select('id, pitch').eq('owner_id', user.id).single()
+  const { data: tower } = await admin.from('buildings').select('id, pitch, looking_for').eq('owner_id', user.id).single()
   if (!tower) return json({ error: 'raise a tower first' }, 404)
 
-  const embedding = await model.run(tower.pitch, { mean_pool: true, normalize: true })
+  // What you build and who you want to meet, so matches work both ways.
+  const text = tower.looking_for ? `Building: ${tower.pitch}. Looking for: ${tower.looking_for}` : tower.pitch
+  const embedding = await model.run(text, { mean_pool: true, normalize: true })
   const { error } = await admin.from('buildings').update({ embedding: JSON.stringify(embedding) }).eq('id', tower.id)
   if (error) return json({ error: error.message }, 500)
 
