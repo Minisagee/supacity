@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { City, type Burst } from './City'
-import { ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer } from './supabase'
+import { closestTo, embedMine, ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer, type Closest } from './supabase'
 import './App.css'
 
 const projector = new URLSearchParams(location.search).has('screen')
@@ -16,6 +16,7 @@ export default function App() {
   const [pitch, setPitch] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [closest, setClosest] = useState<Closest | null>()
   const live = useRef<ReturnType<typeof joinCity>>(null)
   const cityRef = useRef(city)
   cityRef.current = city
@@ -59,8 +60,21 @@ export default function App() {
     const { error } = await supabase.from('buildings').insert({ nickname: nickname.trim(), pitch: pitch.trim() })
     setBusy(false)
     if (error) setMsg(error.code === '23505' ? 'You already have a tower.' : error.message)
-    else setPitch('')
+    else {
+      setPitch('')
+      embedMine().then(setClosest).catch(() => setClosest(null))
+    }
   }
+
+  useEffect(() => {
+    setClosest(undefined)
+    const id = picked?.id ?? mine?.id
+    if (id) closestTo(id).then(setClosest).catch(() => setClosest(null))
+  }, [picked?.id, mine?.id])
+
+  const closestCard = closest && (
+    <p className="muted">🧭 Closest builder: <b>{closest.nickname}</b>, "{closest.pitch}"</p>
+  )
 
   async function like(b: Building) {
     setMsg('')
@@ -106,6 +120,7 @@ export default function App() {
               <h3 style={{ color: picked.color }}>{picked.nickname}</h3>
               <p>"{picked.pitch}"</p>
               <p className="muted">{picked.shape} · {picked.base_floors + (city[picked.id]?.likes ?? picked.likes)} floors</p>
+              {closestCard}
               {picked.owner_id !== userId && <button onClick={() => like(picked)}>♥ Like = +1 floor & fireworks</button>}
             </div>
           )}
@@ -120,6 +135,7 @@ export default function App() {
           ) : (
             <p className="muted">Your tower: <b style={{ color: mine.color }}>{mine.shape}</b>, {mine.base_floors + mine.likes} floors. Tap other towers to like them (3 likes).</p>
           )}
+          {mine && !picked && closestCard}
           {msg && <p className="err">{msg}</p>}
         </section>
       )}

@@ -19,6 +19,23 @@ export type Building = {
   created_at: string
 }
 
+const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at'
+
+export type Closest = { id: string; nickname: string; pitch: string; similarity: number }
+
+/** Edge Function `embed`: gte-small embedding of my sentence, then the nearest builder (pgvector). */
+export async function embedMine(): Promise<Closest | null> {
+  const { data, error } = await supabase.functions.invoke('embed', { method: 'POST' })
+  if (error) throw error
+  return data.closest
+}
+
+export async function closestTo(id: string): Promise<Closest | null> {
+  const { data, error } = await supabase.rpc('closest_builder', { target: id })
+  if (error) throw error
+  return data?.[0] ?? null
+}
+
 export async function ensureSession() {
   const { data } = await supabase.auth.getSession()
   if (data.session) return data.session.user
@@ -28,7 +45,7 @@ export async function ensureSession() {
 }
 
 export async function loadCity(): Promise<Building[]> {
-  const { data, error } = await supabase.from('buildings').select('*').order('created_at')
+  const { data, error } = await supabase.from('buildings').select(COLS).order('created_at')
   if (error) throw error
   return data as Building[]
 }
@@ -38,7 +55,10 @@ export function onCity(handler: (b: Building) => void) {
   const ch = supabase
     .channel('city-db')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'buildings' }, (p) => {
-      if (p.new && 'id' in p.new) handler(p.new as Building)
+      if (p.new && 'id' in p.new) {
+        const { embedding: _e, ...b } = p.new as Building & { embedding?: unknown }
+        handler(b as Building)
+      }
     })
     .subscribe()
   return () => void supabase.removeChannel(ch)
