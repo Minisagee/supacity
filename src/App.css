@@ -53,3 +53,16 @@ button.ghost { background: transparent; color: #fff; border: 1px solid #3a4a70; 
 .nudge { display: grid; gap: 6px; background: #2a1f05; border: 1px solid #ffd166; border-radius: 10px; padding: 8px 10px; color: #ffe6a6; font-size: 0.92rem; }
 .hudtoggle { position: absolute; top: 14px; right: 14px; z-index: 6; background: #0b1020e6; color: #fff; border: 1px solid #3a4a70; padding: 8px 12px; font-size: 0.9rem; }
 .top { right: 110px; }
+.helpbtn { position: absolute; top: 14px; right: 110px; z-index: 6; width: 38px; height: 38px; padding: 0; border-radius: 50%; background: #0b1020e6; color: #fff; border: 1px solid #3a4a70; font-weight: 800; }
+.top { right: 160px; }
+.guide { position: fixed; inset: 0; z-index: 20; background: #05060fcc; backdrop-filter: blur(3px); display: grid; place-items: center; padding: 16px; font-family: system-ui, sans-serif; }
+.guide-card { position: relative; width: min(420px, 100%); background: #0b1020; border: 1px solid #3ecf8e; border-radius: 18px; padding: 22px 20px 16px; color: #fff; display: grid; gap: 10px; text-align: center; box-shadow: 0 0 40px #3ecf8e33; }
+.guide-icon { font-size: 3rem; line-height: 1; }
+.guide-card h2 { margin: 0; color: #3ecf8e; font-size: 1.35rem; }
+.guide-card p { margin: 0; opacity: 0.85; line-height: 1.45; }
+.guide-card .row { justify-content: center; }
+.guide-card .row button { flex: 1; }
+.dots { display: flex; gap: 8px; justify-content: center; }
+.dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: #3a4a70; }
+.dot.on { background: #3ecf8e; }
+.skip { background: none; color: #fff; opacity: 0.55; font-weight: 400; font-size: 0.85rem; padding: 2px; }

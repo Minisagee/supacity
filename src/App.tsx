@@ -4,6 +4,7 @@ import { City, type Burst } from './City'
 import { embedMine, ensureSession, floorsOf, joinCity, loadCity, onCity, supabase, type Building, type Cheer } from './supabase'
 import { connect, likesLeft, loadConnections, loadMessages, myMeetCode, onSocial, recommendations, sendMessage, type Connection, type Message, type Rec } from './social'
 import { ChatPanel, MeetPanel, MePanel } from './Panels'
+import { Guide } from './Guide'
 import './App.css'
 
 const params = new URLSearchParams(location.search)
@@ -59,6 +60,7 @@ export default function App() {
   const [likes, setLikes] = useState<number>()
   const [outOfLikes, setOutOfLikes] = useState(false)
   const [hud, setHud] = useState(localStorage.getItem('hud') !== 'off')
+  const [guide, setGuide] = useState(!projector && !localStorage.getItem('guided'))
   const live = useRef<ReturnType<typeof joinCity>>(null)
   const cityRef = useRef(city)
   cityRef.current = city
@@ -231,6 +233,9 @@ export default function App() {
       </header>}
 
       {toast && <div className="toast">{toast}</div>}
+
+      {!projector && <button className="helpbtn" onClick={() => setGuide(true)} aria-label="How it works">?</button>}
+      {guide && <Guide onClose={() => { setGuide(false); localStorage.setItem('guided', '1') }} />}
 
       {projector ? (
         <aside className="hud qr">
