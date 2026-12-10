@@ -1,8 +1,20 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Stars, Text, Billboard } from '@react-three/drei'
+import { OrbitControls, Stars, Text, Billboard, useTexture } from '@react-three/drei'
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { Building } from './supabase'
+import { signUrl, type Building } from './supabase'
+
+function Sign({ path, y }: { path: string; y: number }) {
+  const tex = useTexture(signUrl(path))
+  return (
+    <Billboard position={[0, y, 0]}>
+      <mesh>
+        <planeGeometry args={[1.6, 1.6]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </Billboard>
+  )
+}
 
 const FLOOR = 0.35
 
@@ -49,6 +61,7 @@ function Tower({ b, mine, selected, onPick }: {
           />
         </mesh>
       </group>
+      {b.sign_path && <Suspense fallback={null}><Sign path={b.sign_path} y={target + 2.1} /></Suspense>}
       <Suspense fallback={null}><Billboard position={[0, target + 0.8, 0]}>
         <Text fontSize={0.45} color="white" outlineWidth={0.03} outlineColor="black">
           {b.nickname}{b.likes ? ` ♥${b.likes}` : ''}

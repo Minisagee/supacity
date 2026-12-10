@@ -18,3 +18,4 @@ button { padding: 10px 12px; border-radius: 10px; border: 0; background: #3ecf8e
 button:disabled { opacity: 0.6; }
 .muted { opacity: 0.75; background: #0b1020cc; padding: 8px 12px; border-radius: 10px; margin: 0; }
 .err { color: #ff6b9a; background: #0b1020cc; padding: 8px 12px; border-radius: 10px; margin: 0; }
+.upload { display: block; text-align: center; padding: 10px 12px; border-radius: 10px; border: 1px dashed #3ecf8e; color: #3ecf8e; background: #0b1020e6; cursor: pointer; font-weight: 600; }

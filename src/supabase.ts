@@ -17,9 +17,10 @@ export type Building = {
   x: number
   z: number
   created_at: string
+  sign_path: string | null
 }
 
-const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at'
+const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at,sign_path'
 
 export type Closest = { id: string; nickname: string; pitch: string; similarity: number }
 
@@ -35,6 +36,24 @@ export async function closestTo(id: string): Promise<Closest | null> {
   if (error) throw error
   return data?.[0] ?? null
 }
+
+/** Storage: shrink the image in the browser, upload to signs/<uid>/, attach it to my tower. */
+export async function uploadSign(file: File, userId: string) {
+  const bitmap = await createImageBitmap(file)
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const s = Math.min(bitmap.width, bitmap.height)
+  canvas.getContext('2d')!.drawImage(bitmap, (bitmap.width - s) / 2, (bitmap.height - s) / 2, s, s, 0, 0, size, size)
+  const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('image'))), 'image/jpeg', 0.85))
+  const path = `${userId}/sign-${Date.now()}.jpg`
+  const up = await supabase.storage.from('signs').upload(path, blob, { contentType: 'image/jpeg' })
+  if (up.error) throw up.error
+  const { error } = await supabase.rpc('set_sign', { path })
+  if (error) throw error
+}
+
+export const signUrl = (path: string) => supabase.storage.from('signs').getPublicUrl(path).data.publicUrl
 
 export async function ensureSession() {
   const { data } = await supabase.auth.getSession()

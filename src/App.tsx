@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { City, type Burst } from './City'
-import { closestTo, embedMine, ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer, type Closest } from './supabase'
+import { closestTo, embedMine, uploadSign, ensureSession, joinCity, loadCity, onCity, supabase, type Building, type Cheer, type Closest } from './supabase'
 import './App.css'
 
 const projector = new URLSearchParams(location.search).has('screen')
@@ -133,7 +133,19 @@ export default function App() {
               <button disabled={busy}>{busy ? 'Raising…' : 'Raise my tower'}</button>
             </form>
           ) : (
-            <p className="muted">Your tower: <b style={{ color: mine.color }}>{mine.shape}</b>, {mine.base_floors + mine.likes} floors. Tap other towers to like them (3 likes).</p>
+            <>
+              <p className="muted">Your tower: <b style={{ color: mine.color }}>{mine.shape}</b>, {mine.base_floors + mine.likes} floors. Tap other towers to like them (3 likes).</p>
+              <label className="upload">
+                {busy ? 'Uploading…' : mine.sign_path ? '🖼 Change your sign' : '🖼 Hang a sign: your logo or a picture'}
+                <input type="file" accept="image/*" hidden disabled={busy} onChange={async (e) => {
+                  const f = e.target.files?.[0]
+                  if (!f || !userId) return
+                  setBusy(true); setMsg('')
+                  try { await uploadSign(f, userId) } catch (err) { setMsg(String((err as Error).message ?? err)) }
+                  setBusy(false); e.target.value = ''
+                }} />
+              </label>
+            </>
           )}
           {mine && !picked && closestCard}
           {msg && <p className="err">{msg}</p>}
