@@ -48,3 +48,17 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
 3. Likes add floors and fireworks. Fireflies are the people online.
 6. "Closest builder" connects people with similar ideas (Edge Function + Vector).
 7. Supabase features list from README.
+
+## After the event: SupaCity Connect (10.12.2026, evening)
+
+Lesson from the vote: no loop, nobody knew what to do. Pivot to a useful loop: meet the right people in the room.
+
+- [x] `looking_for` + embeddings over "building + looking for"
+- [x] `recommendations()`: 3 nearest people not met yet
+- [x] meet codes (owner-only table) + QR deep link `/?meet=CODE` + `connect()`
+- [x] bridges between towers, floors = base + likes + people met, crown for the tallest
+- [x] chat: room + DMs, RLS, moderation, unread badges
+- [x] detailed buildings (windows, floors, roofs), `?demo` showcase
+- [ ] test with 3 strangers: do they understand it in 5 seconds?
+- [ ] host "10-minute networking round" with a timer and a ranking
+- [ ] export "people I met" after the event

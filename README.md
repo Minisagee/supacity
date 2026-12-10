@@ -107,6 +107,17 @@ scripts/           end-to-end checks
 docs/              logo and banner
 ```
 
+## SupaCity Connect (after Builder Day)
+
+The hackathon version was a pretty city with nothing to do after your first tower. Now it helps people in the room meet:
+
+1. **Raise your tower**: what you build and **who you want to meet**. Your tower and image sign are your ad on the big screen.
+2. **Meet tab**: 3 people you should find, matched by meaning (Edge Function `embed` with `gte-small` over "building + looking for", then pgvector `recommendations()`), never someone you already met.
+3. **Met them?** They scan your QR with their phone camera (`/?meet=CODE`) or type your 5-letter code. `connect()` draws a glowing **bridge** between your towers, both grow a floor, fireworks on every screen.
+4. **Chat tab**: the room channel and private messages. RLS: you read the room and only your own conversations, you post only as yourself and only once you have a tower; a trigger filters abuse.
+
+Security notes: meet codes live in `meet_codes`, readable only by their owner (Realtime sends whole `buildings` rows, so secrets never sit there). Tested by `scripts/e2e-connect.mjs` (recommendations, codes, double-connect, DM privacy, sender spoofing, moderation, no-tower chat).
+
 ## Stack
 
 Vite · React · TypeScript · three.js with @react-three/fiber and drei · supabase-js · Vercel
