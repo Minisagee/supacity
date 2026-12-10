@@ -35,8 +35,9 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
    - Private bucket `signs`, 1 MB, images only, path `<uid>/sign.*`. RLS: write only your own folder, everyone signed in reads.
    - Client: upload in the form. The city shows the image above the tower through a signed URL.
    - Risk: images are not moderated. Skip if under 25 min are left.
-3. **Polish for the vote** (if time is left)
-   - Camera flythrough and a crown on the tallest tower.
+3. ✅ **Polish for the vote** (done 19:38 UTC)
+   - Golden crown on the tallest tower; `✈ Flythrough` on the projector (`/?screen`) broadcasts a 14-second camera tour to every screen.
+   - Domain `supacity.online` added to Vercel, DNS set at Fasthosts (A `76.76.21.21`, CNAME `www`); waiting for the registry to publish it.
 4. **Before minute 90**
    - Run `node scripts/e2e.mjs`, check the site in a browser, update README with the new features, final deploy.
 
@@ -45,5 +46,5 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
 1. Projector `/?screen`: the room scans the QR code.
 2. Phones send one sentence, towers rise live.
 3. Likes add floors and fireworks. Fireflies are the people online.
-4. "Closest builder" connects people with similar ideas (Edge Function + Vector).
-5. Supabase features list from README.
+6. "Closest builder" connects people with similar ideas (Edge Function + Vector).
+7. Supabase features list from README.
