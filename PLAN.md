@@ -1,0 +1,49 @@
+# SupaCity: build plan (Builder Day London, 10.12.2026)
+
+Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC.
+
+**Idea:** a live 3D city of everyone in the room. One sentence makes one tower. Likes add floors. Everything updates live on every screen.
+
+## Rules we follow
+
+- [x] Solo. Repo created after the start (18:57 UTC) and public.
+- [x] Small, frequent commits: one per change.
+- [x] Live public URL: https://supacity-delta.vercel.app
+- [x] Uses Supabase for real, not just the client.
+- [x] Title, description and icon set before submitting (the preview video is fixed at submission).
+- [ ] Submit on the London page: URL, repo, Supabase project "Supacity".
+
+## Supabase features
+
+| Feature | Status | Where |
+|---|---|---|
+| Postgres (store data) | ✅ done | `buildings`, `likes`, RLS, `design_building` + `check_text` triggers, `like_building` RPC |
+| Auth | ✅ done | anonymous sign-ins for every phone |
+| Realtime | ✅ done | Postgres Changes (towers rise), Presence (fireflies), Broadcast (fireworks) |
+| Edge Functions (backend logic) | ⏳ step 1 | `embed`: turns the sentence into an embedding with built-in `gte-small` |
+| Vector (embedding search) | ⏳ step 1 | `pgvector` column + `closest_builder()` RPC → "Closest builder: …" |
+| Storage (files, media) | ⏳ step 2 (optional) | project logo → sign on your tower |
+
+## Steps
+
+1. **Edge Function + Vector: closest builder** (~15 min)
+   - Migration: `create extension vector`, `buildings.embedding vector(384)`, RPC `closest_builder(target uuid)` returning nickname + pitch of the nearest tower (cosine distance), `security definer`, only for `authenticated`.
+   - Edge Function `embed` (JWT required): takes the caller's tower, embeds `pitch` with `Supabase.ai.Session('gte-small')`, saves the embedding with the service role. Only for the caller's own tower.
+   - Client: after "Raise my tower", call `embed`. In the tower card show "Closest builder: name, 'pitch'".
+   - Check: two test users with similar sentences find each other. Commit and deploy.
+2. **Storage: tower sign** (~10 min, only if time is left)
+   - Private bucket `signs`, 1 MB, images only, path `<uid>/sign.*`. RLS: write only your own folder, everyone signed in reads.
+   - Client: upload in the form. The city shows the image above the tower through a signed URL.
+   - Risk: images are not moderated. Skip if under 25 min are left.
+3. **Polish for the vote** (if time is left)
+   - Camera flythrough and a crown on the tallest tower.
+4. **Before minute 90**
+   - Run `node scripts/e2e.mjs`, check the site in a browser, update README with the new features, final deploy.
+
+## Pitch (3 minutes)
+
+1. Projector `/?screen`: the room scans the QR code.
+2. Phones send one sentence, towers rise live.
+3. Likes add floors and fireworks. Fireflies are the people online.
+4. "Closest builder" connects people with similar ideas (Edge Function + Vector).
+5. Supabase features list from README.
