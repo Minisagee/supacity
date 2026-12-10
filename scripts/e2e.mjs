@@ -1,0 +1,16 @@
+import { createClient } from '@supabase/supabase-js'
+import fs from 'fs'
+const env = Object.fromEntries(fs.readFileSync('.env.local','utf8').trim().split('\n').map(l=>l.split('=')))
+const mk = () => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } })
+const a = mk(), b = mk()
+const ra = await a.auth.signInAnonymously(); console.log('anon A', ra.error?.message ?? 'ok')
+if (ra.error) process.exit(1)
+await b.auth.signInAnonymously()
+const ins = await a.from('buildings').insert({ nickname: 'Seed', pitch: 'An AI agent that builds cities' }).select().single()
+console.log('insert', ins.error?.message ?? `${ins.data.shape} ${ins.data.base_floors}f ${ins.data.color}`)
+const dup = await a.from('buildings').insert({ nickname: 'Seed', pitch: 'again' })
+console.log('dup blocked', dup.error?.code)
+const own = await a.rpc('like_building', { target: ins.data.id }); console.log('own like blocked', !!own.error)
+const lk = await b.rpc('like_building', { target: ins.data.id }); console.log('like by B', lk.error?.message ?? lk.data)
+const fake = await b.from('buildings').update({ likes: 999 }).eq('id', ins.data.id).select(); console.log('update blocked', fake.data?.length === 0)
+process.exit(0)
