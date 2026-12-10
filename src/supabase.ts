@@ -18,9 +18,14 @@ export type Building = {
   z: number
   created_at: string
   sign_path: string | null
+  looking_for: string | null
+  links: number
 }
 
-const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at,sign_path'
+/** Floors on screen: base + likes + people met. */
+export const floorsOf = (b: Building) => b.base_floors + b.likes + (b.links ?? 0)
+
+const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at,sign_path,looking_for,links'
 
 export type Closest = { id: string; nickname: string; pitch: string; similarity: number }
 

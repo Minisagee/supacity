@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
-import type { Building } from './supabase'
+import { floorsOf, type Building } from './supabase'
 
 export const FLOOR = 0.35
 
@@ -226,7 +226,7 @@ const BODIES: Record<Building['shape'], (p: BodyProps) => ReactNode> = {
 
 /** The whole building for one citizen. Height = floors × FLOOR; details depend on shape. */
 export function DetailedBuilding({ b, mine, selected }: { b: Building; mine: boolean; selected: boolean }) {
-  const floors = b.base_floors + b.likes
+  const floors = floorsOf(b)
   const H = floors * FLOOR
   const glow = selected ? 1.4 : mine ? 1.15 : 0.9
   const phase = useMemo(() => rng(b.id)() * 6, [b.id])
