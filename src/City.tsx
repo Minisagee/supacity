@@ -125,10 +125,62 @@ function Fireflies({ count }: { count: number }) {
   )
 }
 
-export function City({ buildings, me, selected, onPick, online, bursts }: {
+const height = (b: Building) => (b.base_floors + b.likes) * FLOOR
+
+/** Golden crown floating above the tallest tower. */
+function Crown({ b }: { b: Building }) {
+  const g = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    if (!g.current) return
+    g.current.rotation.y = clock.elapsedTime * 0.8
+    g.current.position.y = height(b) + 1.6 + Math.sin(clock.elapsedTime * 2) * 0.15
+  })
+  return (
+    <group ref={g} position={[b.x, height(b) + 1.6, b.z]}>
+      <mesh rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.55, 0.12, 12, 32]} />
+        <meshStandardMaterial color="#ffd166" emissive="#ffb347" emissiveIntensity={0.8} metalness={0.8} roughness={0.2} />
+      </mesh>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = (i / 5) * Math.PI * 2
+        return (
+          <mesh key={i} position={[Math.cos(a) * 0.55, 0.3, Math.sin(a) * 0.55]}>
+            <coneGeometry args={[0.12, 0.45, 8]} />
+            <meshStandardMaterial color="#ffd166" emissive="#ffb347" emissiveIntensity={0.8} metalness={0.8} roughness={0.2} />
+          </mesh>
+        )
+      })}
+      <pointLight color="#ffd166" intensity={6} distance={6} />
+    </group>
+  )
+}
+
+const TOUR_SECONDS = 14
+
+/** Flythrough: a sweeping orbit that dives in and ends facing the crowned tower. */
+function Tour({ startedAt, target, onDone }: { startedAt: number; target?: Building; onDone: () => void }) {
+  const look = useRef(new THREE.Vector3())
+  useFrame(({ camera }) => {
+    const t = (performance.now() - startedAt) / 1000 / TOUR_SECONDS
+    if (t >= 1) return onDone()
+    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+    const tx = target?.x ?? 0, tz = target?.z ?? 0, th = target ? height(target) : 2
+    const angle = ease * Math.PI * 2.5
+    const radius = 30 - ease * 22
+    const y = 22 - ease * 16 + th * ease * 0.8
+    camera.position.set(tx * ease + Math.cos(angle) * radius, y, tz * ease + Math.sin(angle) * radius)
+    look.current.set(tx * ease, th * 0.6 * ease, tz * ease)
+    camera.lookAt(look.current)
+  })
+  return null
+}
+
+export function City({ buildings, me, selected, onPick, online, bursts, tour, onTourDone }: {
   buildings: Building[]; me?: string; selected?: string
   onPick: (b: Building) => void; online: number; bursts: Burst[]
+  tour?: number; onTourDone: () => void
 }) {
+  const tallest = buildings.reduce<Building | undefined>((t, b) => (!t || height(b) > height(t) ? b : t), undefined)
   return (
     <Canvas camera={{ position: [18, 16, 18], fov: 50 }} dpr={[1, 2]}>
       <color attach="background" args={['#05060f']} />
@@ -146,7 +198,9 @@ export function City({ buildings, me, selected, onPick, online, bursts }: {
       ))}
       {bursts.map((f) => <Firework key={f.id} f={f} />)}
       <Fireflies count={online} />
-      <OrbitControls autoRotate autoRotateSpeed={0.5} maxPolarAngle={Math.PI / 2.1} enableDamping />
+      {tallest && <Crown b={tallest} />}
+      {tour ? <Tour startedAt={tour} target={tallest} onDone={onTourDone} /> : null}
+      <OrbitControls enabled={!tour} autoRotate autoRotateSpeed={0.5} maxPolarAngle={Math.PI / 2.1} enableDamping />
     </Canvas>
   )
 }
