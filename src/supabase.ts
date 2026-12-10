@@ -57,7 +57,12 @@ export const signUrl = (path: string) => supabase.storage.from('signs').getPubli
 
 export async function ensureSession() {
   const { data } = await supabase.auth.getSession()
-  if (data.session) return data.session.user
+  if (data.session) {
+    // A stored session can outlive its user (e.g. after a reset): check with the server.
+    const { data: live, error } = await supabase.auth.getUser()
+    if (!error && live.user) return live.user
+    await supabase.auth.signOut({ scope: 'local' })
+  }
   const { data: anon, error } = await supabase.auth.signInAnonymously()
   if (error) throw error
   return anon.user!
