@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Stars, Text, Billboard } from '@react-three/drei'
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { Building } from './supabase'
 
@@ -49,11 +49,11 @@ function Tower({ b, mine, selected, onPick }: {
           />
         </mesh>
       </group>
-      <Billboard position={[0, target + 0.8, 0]}>
+      <Suspense fallback={null}><Billboard position={[0, target + 0.8, 0]}>
         <Text fontSize={0.45} color="white" outlineWidth={0.03} outlineColor="black">
           {b.nickname}{b.likes ? ` ♥${b.likes}` : ''}
         </Text>
-      </Billboard>
+      </Billboard></Suspense>
     </group>
   )
 }
