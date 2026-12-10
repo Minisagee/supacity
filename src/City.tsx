@@ -164,6 +164,75 @@ function Bridge({ from, to, fresh }: { from: Building; to: Building; fresh: bool
 
 export type Link = { a: string; b: string; created_at: string }
 
+/** Radius the green land needs to hold every tower, plus a park ring. */
+function landRadius(buildings: Building[]) {
+  const far = buildings.reduce((m, b) => Math.max(m, Math.hypot(b.x, b.z)), 0)
+  return Math.max(4, far + 3)
+}
+
+/** Green foundation: an island that grows with the city, with trees around its edge. */
+function Foundation({ radius }: { radius: number }) {
+  const land = useRef<THREE.Group>(null)
+  const current = useRef(radius)
+  useFrame(() => {
+    current.current += (radius - current.current) * 0.04
+    land.current?.scale.set(current.current, 1, current.current)
+  })
+  // trees on the park ring, deterministic so every screen matches
+  const trees = useMemo(() => {
+    const n = Math.floor(radius * 3.2)
+    return Array.from({ length: n }, (_, i) => {
+      const a = i * 2.399963 + 0.7
+      const r = radius - 0.9 - ((i * 37) % 10) / 10 * 1.4
+      const h = 0.5 + ((i * 53) % 10) / 10 * 0.6
+      return { x: Math.cos(a) * r, z: Math.sin(a) * r, h, id: i, tint: ['#2f9e5b', '#3ecf8e', '#249d6a', '#5fd38d'][i % 4] }
+    })
+  }, [radius])
+  return (
+    <group>
+      <group ref={land} scale={[radius, 1, radius]}>
+        {/* grass top, then an earth rim underneath */}
+        <mesh position={[0, -0.03, 0]}>
+          <cylinderGeometry args={[1, 1, 0.1, 96]} />
+          <meshStandardMaterial color="#1f7a4a" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, -0.5, 0]}>
+          <cylinderGeometry args={[0.99, 0.9, 0.85, 96]} />
+          <meshStandardMaterial color="#3b2a1c" roughness={1} />
+        </mesh>
+        {/* soft glowing edge */}
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.025, 0]}>
+          <ringGeometry args={[0.985, 1.005, 96]} />
+          <meshBasicMaterial color="#3ecf8e" transparent opacity={0.7} toneMapped={false} />
+        </mesh>
+      </group>
+      {trees.map((t) => <Tree key={t.id} x={t.x} z={t.z} h={t.h} tint={t.tint} />)}
+    </group>
+  )
+}
+
+function Tree({ x, z, h, tint }: { x: number; z: number; h: number; tint: string }) {
+  const g = useRef<THREE.Group>(null)
+  const born = useRef(performance.now())
+  useFrame(() => {
+    if (!g.current) return
+    const t = Math.min(1, (performance.now() - born.current) / 900)
+    g.current.scale.setScalar(1 - Math.pow(1 - t, 3))
+  })
+  return (
+    <group ref={g} position={[x, 0.02, z]} scale={0.001}>
+      <mesh position={[0, h * 0.2, 0]}>
+        <cylinderGeometry args={[0.05, 0.07, h * 0.4, 6]} />
+        <meshStandardMaterial color="#5b3d25" />
+      </mesh>
+      <mesh position={[0, h * 0.4 + h * 0.35, 0]}>
+        <coneGeometry args={[h * 0.42, h * 0.8, 7]} />
+        <meshStandardMaterial color={tint} roughness={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
 const TOUR_SECONDS = 14
 
 /** Flythrough: a sweeping orbit that dives in and ends facing the crowned tower. */
@@ -199,11 +268,12 @@ export function City({ buildings, me, selected, onPick, online, bursts, tour, on
       <ambientLight intensity={0.25} />
       <directionalLight position={[10, 20, 5]} intensity={0.8} />
       <Stars radius={90} depth={40} count={3000} factor={4} fade />
-      <mesh rotation-x={-Math.PI / 2}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.95, 0]}>
         <circleGeometry args={[60, 64]} />
         <meshStandardMaterial color="#0b1020" />
       </mesh>
-      <gridHelper args={[120, 60, '#1c2a4a', '#111a30']} position={[0, 0.01, 0]} />
+      <gridHelper args={[120, 60, '#1c2a4a', '#111a30']} position={[0, -0.94, 0]} />
+      <Foundation radius={landRadius(buildings)} />
       {buildings.map((b) => (
         <Tower key={b.id} b={b} mine={b.owner_id === me} selected={b.id === selected} onPick={onPick} />
       ))}
