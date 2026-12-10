@@ -20,13 +20,13 @@ Written during the build. Timer started about 18:55 UTC and ends about 20:25 UTC
 | Postgres (store data) | ✅ done | `buildings`, `likes`, RLS, `design_building` + `check_text` triggers, `like_building` RPC |
 | Auth | ✅ done | anonymous sign-ins for every phone |
 | Realtime | ✅ done | Postgres Changes (towers rise), Presence (fireflies), Broadcast (fireworks) |
-| Edge Functions (backend logic) | ⏳ step 1 | `embed`: turns the sentence into an embedding with built-in `gte-small` |
-| Vector (embedding search) | ⏳ step 1 | `pgvector` column + `closest_builder()` RPC → "Closest builder: …" |
+| Edge Functions (backend logic) | ✅ done | `embed`: turns the sentence into an embedding with built-in `gte-small` |
+| Vector (embedding search) | ✅ done | `pgvector` column + `closest_builder()` RPC → "Closest builder: …" |
 | Storage (files, media) | ⏳ step 2 (optional) | project logo → sign on your tower |
 
 ## Steps
 
-1. **Edge Function + Vector: closest builder** (~15 min)
+1. ✅ **Edge Function + Vector: closest builder** (done 19:27 UTC; embeddings hidden from clients with column grants; tested: similar sentences match at 0.91)
    - Migration: `create extension vector`, `buildings.embedding vector(384)`, RPC `closest_builder(target uuid)` returning nickname + pitch of the nearest tower (cosine distance), `security definer`, only for `authenticated`.
    - Edge Function `embed` (JWT required): takes the caller's tower, embeds `pitch` with `Supabase.ai.Session('gte-small')`, saves the embedding with the service role. Only for the caller's own tower.
    - Client: after "Raise my tower", call `embed`. In the tower card show "Closest builder: name, 'pitch'".

@@ -1,6 +1,6 @@
 # SupaCity
 
-**A live 3D city of everyone in the room.** Type your name and one sentence about what you're building tonight: a tower rises in the city. Its shape, height and colour come from your sentence. Tap someone else's tower to like it: it grows a floor and fireworks go off on every screen. Fireflies are the people online right now.
+**A live 3D city of everyone in the room.** Type your name and one sentence about what you're building tonight: a tower rises in the city. Its shape, height and colour come from your sentence. Tap someone else's tower to like it: it grows a floor and fireworks go off on every screen. Fireflies are the people online right now. Your card shows the **closest builder**: the person whose idea is nearest to yours by meaning.
 
 Live: https://supacity-delta.vercel.app · Projector mode with QR: https://supacity-delta.vercel.app/?screen
 
@@ -17,6 +17,9 @@ Built solo at Supabase Builder Day London, 10 December 2026.
 | **Realtime: Postgres Changes** | New towers rise and likes add floors live |
 | **Realtime: Presence** | Fireflies = people online |
 | **Realtime: Broadcast** | Likes fire fireworks on every screen |
+| **Edge Functions** | `embed`: embeds your sentence with Supabase's built-in `gte-small` model (no external AI key) |
+| **Vector (pgvector)** | `closest_builder()` finds the person in the room whose idea is closest to yours: "Closest builder: …" |
+| **Column-level grants** | Clients read every tower column except the embedding |
 
 ## Stack
 
@@ -29,5 +32,6 @@ cp .env.example .env.local   # fill VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHA
 npm install
 npx supabase db push         # applies supabase/migrations
 npm run dev
-node scripts/e2e.mjs         # checks auth, RLS, likes
+node scripts/e2e.mjs         # checks auth, RLS, likes (creates test towers)
+node scripts/e2e-vector.mjs  # checks embed + closest builder (creates test towers)
 ```
