@@ -90,17 +90,20 @@ export function joinCity(
   me: { nickname: string; color: string },
   onCount: (n: number) => void,
   onCheer: (c: Cheer) => void,
+  onTour: () => void = () => {},
 ) {
   const ch = supabase.channel('city-live', {
     config: { presence: { key: crypto.randomUUID() }, broadcast: { self: true } },
   })
   ch.on('presence', { event: 'sync' }, () => onCount(Object.keys(ch.presenceState()).length))
     .on('broadcast', { event: 'cheer' }, ({ payload }) => onCheer(payload as Cheer))
+    .on('broadcast', { event: 'tour' }, () => onTour())
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED') await ch.track(me)
     })
   return {
     cheer: (c: Cheer) => ch.send({ type: 'broadcast', event: 'cheer', payload: c }),
+    tour: () => ch.send({ type: 'broadcast', event: 'tour', payload: {} }),
     leave: () => void supabase.removeChannel(ch),
   }
 }

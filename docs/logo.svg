@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a3a"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ff0b4"/><stop offset="1" stop-color="#249d6a"/></linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a48bff"/><stop offset="1" stop-color="#5a3de0"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9bbb"/><stop offset="1" stop-color="#e0457a"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3ecf8e" stop-opacity=".55"/><stop offset="1" stop-color="#3ecf8e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ff" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7b0"/><stop offset=".4" stop-color="#ffe066" stop-opacity=".8"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient>
+    <clipPath id="c"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="256" height="256" fill="url(#sky)"/>
+    <circle cx="128" cy="150" r="120" fill="url(#glow)"/>
+    <g fill="#fff" opacity=".7"><circle cx="40" cy="40" r="1.6"/><circle cx="210" cy="30" r="1.2"/><circle cx="180" cy="70" r="1.4"/><circle cx="70" cy="80" r="1"/><circle cx="225" cy="110" r="1"/></g>
+    <!-- towers -->
+    <rect x="44" y="112" width="44" height="124" rx="4" fill="url(#p)"/>
+    <path d="M106 236V64l22-26 22 26v172z" fill="url(#g)"/>
+    <rect x="168" y="88" width="44" height="148" rx="4" fill="url(#r)"/>
+    <!-- windows -->
+    <g fill="#fff" opacity=".85">
+      <rect x="54" y="126" width="8" height="8" rx="1.5"/><rect x="70" y="126" width="8" height="8" rx="1.5" opacity=".4"/>
+      <rect x="54" y="146" width="8" height="8" rx="1.5" opacity=".4"/><rect x="70" y="146" width="8" height="8" rx="1.5"/>
+      <rect x="54" y="166" width="8" height="8" rx="1.5"/><rect x="70" y="166" width="8" height="8" rx="1.5"/>
+      <rect x="117" y="80" width="8" height="10" rx="1.5"/><rect x="131" y="80" width="8" height="10" rx="1.5" opacity=".4"/>
+      <rect x="117" y="104" width="8" height="10" rx="1.5" opacity=".4"/><rect x="131" y="104" width="8" height="10" rx="1.5"/>
+      <rect x="117" y="128" width="8" height="10" rx="1.5"/><rect x="131" y="128" width="8" height="10" rx="1.5"/>
+      <rect x="117" y="152" width="8" height="10" rx="1.5"/><rect x="131" y="152" width="8" height="10" rx="1.5" opacity=".4"/>
+      <rect x="178" y="102" width="8" height="8" rx="1.5" opacity=".4"/><rect x="194" y="102" width="8" height="8" rx="1.5"/>
+      <rect x="178" y="122" width="8" height="8" rx="1.5"/><rect x="194" y="122" width="8" height="8" rx="1.5"/>
+      <rect x="178" y="142" width="8" height="8" rx="1.5"/><rect x="194" y="142" width="8" height="8" rx="1.5" opacity=".4"/>
+    </g>
+    <!-- bolt on the spire -->
+    <path d="M131 46l-9 14h7l-4 11 10-15h-7z" fill="#05060f" opacity=".75"/>
+    <!-- fireflies -->
+    <circle cx="96" cy="58" r="10" fill="url(#ff)"/><circle cx="196" cy="60" r="7" fill="url(#ff)"/><circle cx="30" cy="100" r="6" fill="url(#ff)"/>
+    <rect x="0" y="226" width="256" height="30" fill="#05060f" opacity=".6"/>
+  </g>
+</svg>

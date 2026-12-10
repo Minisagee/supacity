@@ -16,6 +16,7 @@ export default function App() {
   const [pitch, setPitch] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tour, setTour] = useState<number>()
   const [closest, setClosest] = useState<Closest | null>()
   const live = useRef<ReturnType<typeof joinCity>>(null)
   const cityRef = useRef(city)
@@ -46,6 +47,7 @@ export default function App() {
             setBursts((bs) => [...bs.slice(-12), f])
             setTimeout(() => setBursts((bs) => bs.filter((x) => x.id !== f.id)), 2200)
           },
+          () => setTour(performance.now()),
         )
         stop = () => { off(); live.current?.leave() }
       })
@@ -94,6 +96,8 @@ export default function App() {
         onPick={setPicked}
         online={online}
         bursts={bursts}
+        tour={tour}
+        onTourDone={() => setTour(undefined)}
       />
 
       <header className="hud top">
@@ -103,7 +107,7 @@ export default function App() {
           <span><b>{buildings.length}</b> towers</span>
           <span><b>{likes}</b> likes</span>
           <span><b>{online}</b> online</span>
-          {tallest && <span>Tallest: <b>{tallest.nickname}</b></span>}
+          {tallest && <span>👑 Tallest: <b>{tallest.nickname}</b></span>}
         </div>
       </header>
 
@@ -111,6 +115,7 @@ export default function App() {
         <aside className="hud qr">
           <QRCodeSVG value={url} size={180} bgColor="transparent" fgColor="#fff" />
           <p>Scan → tell the city what you're building tonight</p>
+          <button disabled={!!tour} onClick={() => live.current?.tour()}>✈ Flythrough</button>
         </aside>
       ) : (
         <section className="hud panel">
