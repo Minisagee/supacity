@@ -62,3 +62,21 @@ Lesson from the vote: no loop, nobody knew what to do. Pivot to a useful loop: m
 - [ ] test with 3 strangers: do they understand it in 5 seconds?
 - [ ] host "10-minute networking round" with a timer and a ranking
 - [ ] export "people I met" after the event
+
+## SupaCity Universe (11.12.2026)
+
+Decision: SupaCity grows through organisers, not attendees. Nobody googles "app to meet people in this room";
+organisers search "networking app for meetups / hackathon icebreaker". So every event gets its own planet
+and its own public page, and every event advertises the product on the big screen.
+
+- `/` universe: 3D planets of all events (size = people, ring = meetings) + "Create a planet for your event".
+- `/e/<slug>` one event's city. Towers, likes, meet codes, recommendations, signs and chat are per planet;
+  one person can have a tower on many planets.
+- SEO/GEO: `/e/<slug>` is server-rendered by `api/event.ts` (title, description, who is here, JSON-LD Event);
+  `sitemap.xml` (api/sitemap.ts) lists every planet; `robots.txt`, `llms.txt`, `og.png`, JSON-LD SoftwareApplication.
+- Projector shows "Make a planet for your event: supacity.online" (the growth loop).
+- Test: `node scripts/e2e-universe.mjs` (16 checks), then delete the printed IDS users and SLUGS events.
+  Older e2e scripts predate planets (no event_id) and need updating before reuse.
+
+Next: submit the sitemap in Google Search Console (founder, needs their Google account);
+find 2-3 organisers to run it at real meetups; public "after the event" planet snapshot to share.

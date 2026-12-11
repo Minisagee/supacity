@@ -49,7 +49,7 @@ ${ev.about ? `<p>${esc(ev.about)}</p>` : ''}
     .replace(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(desc)}" />`)
     .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${page}" />`)
     .replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>`)
-    .replace(/<div id="root">[\s\S]*?<\/div>\s*<script/, `<div id="root">${content}</div>\n    <script`)
+    .replace(/<div id="root">[\s\S]*?<\/main>\s*<\/div>/, `<div id="root">${content}</div>`)
 
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=60, stale-while-revalidate=600' },
