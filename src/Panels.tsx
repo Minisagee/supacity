@@ -4,11 +4,11 @@ import { floorsOf, signUrl, uploadSign, type Building } from './supabase'
 import type { Message, Rec } from './social'
 
 /** Me: my tower, my sign (the ad space), my meet QR. */
-export function MePanel({ mine, userId, code, onError }: {
-  mine: Building; userId: string; code: string | null; onError: (m: string) => void
+export function MePanel({ mine, userId, code, onError, eventId, slug }: {
+  mine: Building; userId: string; code: string | null; onError: (m: string) => void; eventId: string; slug: string
 }) {
   const [busy, setBusy] = useState(false)
-  const meetUrl = code ? `${location.origin}/?meet=${code}` : ''
+  const meetUrl = code ? `${location.origin}/e/${slug}?meet=${code}` : ''
   return (
     <div className="sheet">
       <p className="lead">
@@ -22,7 +22,7 @@ export function MePanel({ mine, userId, code, onError }: {
           const f = e.target.files?.[0]
           if (!f) return
           setBusy(true)
-          try { await uploadSign(f, userId) } catch (err) { onError(String((err as Error).message ?? err)) }
+          try { await uploadSign(f, userId, eventId) } catch (err) { onError(String((err as Error).message ?? err)) }
           setBusy(false); e.target.value = ''
         }} />
       </label>

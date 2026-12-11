@@ -4,11 +4,48 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SupaCity — a live city of the room</title>
-    <meta name="description" content="Everyone in the room raises a 3D tower from one sentence. Likes add floors, live on Supabase Realtime." />
+    <title>SupaCity · networking app for meetups, hackathons and events</title>
+    <meta name="description" content="Help people meet the right people at your meetup, hackathon or conference. Every event gets its own live 3D planet: guests say what they build and who they want to meet, get 3 matches, and grow the city with every real meeting." />
+    <link rel="canonical" href="https://supacity.online/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SupaCity" />
+    <meta property="og:title" content="SupaCity · meet the right people at your event" />
+    <meta property="og:description" content="A live 3D city for every meetup: one sentence makes your tower, AI finds 3 people you should meet, every real meeting builds a bridge." />
+    <meta property="og:url" content="https://supacity.online/" />
+    <meta property="og:image" content="https://supacity.online/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://supacity.online/og.png" />
+    <meta name="theme-color" content="#05060f" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SupaCity",
+        "url": "https://supacity.online/",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Networking app for meetups, hackathons and conferences. Each event gets a live 3D planet where guests are matched by meaning with the people they should meet.",
+        "featureList": ["AI matchmaking for event attendees", "QR check-in of real meetings", "Live big-screen city for the room", "Room chat and private messages", "Free to create an event"]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:720px;margin:40px auto;font-family:system-ui,sans-serif;color:#fff;background:#05060f;padding:24px">
+        <h1>SupaCity: meet the right people at your event</h1>
+        <p>SupaCity is a free networking app for meetups, hackathons and conferences. Every event gets its own live 3D planet. Each guest scans a QR code, says what they build and who they want to meet, and becomes a tower in the city.</p>
+        <h2>How it works</h2>
+        <ol>
+          <li>The organiser creates a planet for the event and shows its QR code on the big screen.</li>
+          <li>Guests raise a tower: what they build and who they are looking for (co-founder, designer, investor, customers).</li>
+          <li>AI matching suggests 3 people in the room worth finding, ranked by meaning, not keywords.</li>
+          <li>When two people meet, they scan each other's QR: a glowing bridge connects their towers on the big screen.</li>
+          <li>Room chat and private messages help people find each other in the venue.</li>
+        </ol>
+        <p><a href="/">Open SupaCity and create a planet for your event</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

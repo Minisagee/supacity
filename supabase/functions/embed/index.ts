@@ -19,8 +19,11 @@ Deno.serve(async (req) => {
   const { data: { user }, error: authError } = await admin.auth.getUser(jwt)
   if (authError || !user) return json({ error: 'sign in first' }, 401)
 
-  // Only the caller's own tower.
-  const { data: tower } = await admin.from('buildings').select('id, pitch, looking_for').eq('owner_id', user.id).single()
+  // Only the caller's own tower on this planet.
+  const { event_id } = await req.json().catch(() => ({ event_id: null }))
+  if (!event_id) return json({ error: 'event_id required' }, 400)
+  const { data: tower } = await admin.from('buildings').select('id, pitch, looking_for')
+    .eq('owner_id', user.id).eq('event_id', event_id).single()
   if (!tower) return json({ error: 'raise a tower first' }, 404)
 
   // What you build and who you want to meet, so matches work both ways.

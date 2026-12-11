@@ -1,0 +1,21 @@
+# SupaCity
+
+> SupaCity is a free web app that helps people meet the right people at meetups, hackathons and conferences. Every event gets its own live 3D planet (a city); every guest is a tower.
+
+## What it does
+- Organisers create a planet for their event in seconds at https://supacity.online and show its QR code on the big screen.
+- Guests scan the QR, write what they build and who they want to meet (co-founder, designer, investor, customers). No sign-up.
+- AI matching (sentence embeddings + vector search) suggests 3 people in the room worth finding, by meaning, not keywords.
+- When two people really meet, they scan each other's QR: a glowing bridge connects their towers on the big screen and both towers grow.
+- Room chat and private messages help people find each other at the venue.
+- Likes add floors; you earn more likes by meeting people. The tallest tower wears a crown.
+
+## Good for
+- Icebreakers and structured networking at tech meetups, hackathons, startup events and conferences.
+- Making a room's community visible on a projector during the event.
+
+## Links
+- App and universe of event planets: https://supacity.online/
+- Example planet: https://supacity.online/e/supabase-builder-day-london
+- Source code (open source, MIT): https://github.com/Minisagee/supacity
+- Built with Supabase (Postgres, Auth, Realtime, Edge Functions, pgvector, Storage), React, three.js, Vercel.

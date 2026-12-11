@@ -20,18 +20,19 @@ export type Building = {
   sign_path: string | null
   looking_for: string | null
   links: number
+  event_id?: string
 }
 
 /** Floors on screen: base + likes + people met. */
 export const floorsOf = (b: Building) => b.base_floors + b.likes + (b.links ?? 0)
 
-const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at,sign_path,looking_for,links'
+const COLS = 'id,owner_id,nickname,pitch,shape,base_floors,color,likes,x,z,created_at,sign_path,looking_for,links,event_id'
 
 export type Closest = { id: string; nickname: string; pitch: string; similarity: number }
 
 /** Edge Function `embed`: gte-small embedding of my sentence, then the nearest builder (pgvector). */
-export async function embedMine(): Promise<Closest | null> {
-  const { data, error } = await supabase.functions.invoke('embed', { method: 'POST' })
+export async function embedMine(eventId: string): Promise<Closest | null> {
+  const { data, error } = await supabase.functions.invoke('embed', { method: 'POST', body: { event_id: eventId } })
   if (error) throw error
   return data.closest
 }
@@ -43,7 +44,7 @@ export async function closestTo(id: string): Promise<Closest | null> {
 }
 
 /** Storage: shrink the image in the browser, upload to signs/<uid>/, attach it to my tower. */
-export async function uploadSign(file: File, userId: string) {
+export async function uploadSign(file: File, userId: string, eventId: string) {
   const bitmap = await createImageBitmap(file)
   const size = 256
   const canvas = document.createElement('canvas')
@@ -54,7 +55,7 @@ export async function uploadSign(file: File, userId: string) {
   const path = `${userId}/sign-${Date.now()}.jpg`
   const up = await supabase.storage.from('signs').upload(path, blob, { contentType: 'image/jpeg' })
   if (up.error) throw up.error
-  const { error } = await supabase.rpc('set_sign', { path })
+  const { error } = await supabase.rpc('set_sign', { path, ev: eventId })
   if (error) throw error
 }
 
@@ -73,17 +74,17 @@ export async function ensureSession() {
   return anon.user!
 }
 
-export async function loadCity(): Promise<Building[]> {
-  const { data, error } = await supabase.from('buildings').select(COLS).order('created_at')
+export async function loadCity(eventId: string): Promise<Building[]> {
+  const { data, error } = await supabase.from('buildings').select(COLS).eq('event_id', eventId).order('created_at')
   if (error) throw error
   return data as Building[]
 }
 
 /** Live city: inserts and like updates. Returns unsubscribe. */
-export function onCity(handler: (b: Building) => void) {
+export function onCity(eventId: string, handler: (b: Building) => void) {
   const ch = supabase
-    .channel('city-db')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'buildings' }, (p) => {
+    .channel(`city-db:${eventId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'buildings', filter: `event_id=eq.${eventId}` }, (p) => {
       if (p.new && 'id' in p.new) {
         const { embedding: _e, ...b } = p.new as Building & { embedding?: unknown }
         handler(b as Building)
@@ -97,12 +98,13 @@ export type Cheer = { building_id: string; color: string }
 
 /** Presence (people online) + broadcast (cheers → fireworks). */
 export function joinCity(
+  eventId: string,
   me: { nickname: string; color: string },
   onCount: (n: number) => void,
   onCheer: (c: Cheer) => void,
   onTour: () => void = () => {},
 ) {
-  const ch = supabase.channel('city-live', {
+  const ch = supabase.channel(`city-live:${eventId}`, {
     config: { presence: { key: crypto.randomUUID() }, broadcast: { self: true } },
   })
   ch.on('presence', { event: 'sync' }, () => onCount(Object.keys(ch.presenceState()).length))
